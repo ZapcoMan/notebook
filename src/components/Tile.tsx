@@ -113,6 +113,139 @@ function TileActionBar({ color, onClose }: { color: string; onClose?: () => void
   );
 }
 
+// ------------------------------------------------------------------
+// Todo tile: native, markdown-free interactive checklist
+// ------------------------------------------------------------------
+
+interface TodoItem {
+  checked: boolean;
+  text: string;
+}
+
+const TODO_LINE_RE = /^- \[([ xX])\] (.*)$/;
+
+function parseTodoContent(content: string): TodoItem[] | null {
+  const lines = content.split("\n");
+  const items: TodoItem[] = [];
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const match = trimmed.match(TODO_LINE_RE);
+    if (!match) return null;
+    items.push({ checked: match[1].toLowerCase() === "x", text: match[2] });
+  }
+  return items.length > 0 ? items : null;
+}
+
+function stringifyTodoItems(items: TodoItem[]): string {
+  return items.map((item) => `- [${item.checked ? "x" : " "}] ${item.text}`).join("\n");
+}
+
+function isTodoContent(content: string): boolean {
+  const trimmed = content.trim();
+  if (!trimmed) return false;
+  const lines = trimmed.split("\n");
+  return (
+    lines.every((line) => !line.trim() || TODO_LINE_RE.test(line.trim())) &&
+    lines.some((line) => TODO_LINE_RE.test(line.trim()))
+  );
+}
+
+interface TodoTileContentProps {
+  content: string;
+  fontSize?: number;
+  contentColor: string;
+  onContentChange?: (content: string) => void;
+}
+
+function TodoTileContent({
+  content,
+  fontSize = 14,
+  contentColor,
+  onContentChange,
+}: TodoTileContentProps) {
+  const { t } = useTranslation();
+  const [items, setItems] = useState<TodoItem[]>(() => parseTodoContent(content) ?? []);
+  const [newText, setNewText] = useState("");
+
+  useEffect(() => {
+    const parsed = parseTodoContent(content);
+    if (parsed) setItems(parsed);
+  }, [content]);
+
+  const updateItems = (next: TodoItem[]) => {
+    setItems(next);
+    onContentChange?.(stringifyTodoItems(next));
+  };
+
+  const toggleItem = (index: number) => {
+    const next = items.map((item, i) => (i === index ? { ...item, checked: !item.checked } : item));
+    updateItems(next);
+  };
+
+  const removeItem = (index: number) => {
+    const next = items.filter((_, i) => i !== index);
+    updateItems(next);
+  };
+
+  const handleAddKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && newText.trim()) {
+      e.preventDefault();
+      updateItems([...items, { checked: false, text: newText.trim() }]);
+      setNewText("");
+    }
+  };
+
+  return (
+    <div
+      className="h-full flex flex-col font-body"
+      style={{ fontSize: `${fontSize}px`, color: contentColor }}
+    >
+      <ul className="flex-1 overflow-y-auto scrollbar-hidden space-y-1.5 pr-1">
+        {items.map((item, index) => (
+          <li key={index} className="flex items-start gap-2 group/todo leading-relaxed">
+            <input
+              type="checkbox"
+              checked={item.checked}
+              onChange={() => toggleItem(index)}
+              className="mt-[0.28em] shrink-0 w-3.5 h-3.5 accent-bamboo cursor-pointer"
+              onMouseDown={(e) => e.stopPropagation()}
+            />
+            <span
+              className={`flex-1 break-words ${item.checked ? "line-through opacity-45" : ""}`}
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              {item.text}
+            </span>
+            <button
+              type="button"
+              onClick={() => removeItem(index)}
+              onMouseDown={(e) => e.stopPropagation()}
+              className="opacity-0 group-hover/todo:opacity-100 shrink-0 w-4 h-4 flex items-center justify-center rounded hover:bg-red-400/20 transition-all cursor-pointer"
+              title={t("todo.remove", { defaultValue: "删除" })}
+              style={{ color: contentColor }}
+            >
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2 flex items-center gap-1.5">
+        <input
+          type="text"
+          value={newText}
+          onChange={(e) => setNewText(e.target.value)}
+          onKeyDown={handleAddKeyDown}
+          placeholder={t("todo.addPlaceholder", { defaultValue: "添加待办…" })}
+          className="flex-1 min-w-0 bg-transparent border-b border-current/20 outline-none placeholder:opacity-40 py-0.5"
+          style={{ color: contentColor }}
+          onMouseDown={(e) => e.stopPropagation()}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function Tile({
   title,
   content,
@@ -168,6 +301,8 @@ export function Tile({
     }
   }, [isEditing, content.length]);
 
+  const showAsTodo = renderMarkdown && isTodoContent(content);
+
   return (
     <div
       {...divProps}
@@ -198,14 +333,16 @@ export function Tile({
             </div>
           )}
           {content ? (
-            renderMarkdown ? (
+            showAsTodo ? (
+              <TodoTileContent
+                content={content}
+                fontSize={fontSize}
+                contentColor={contentColor}
+                onContentChange={onContentChange}
+              />
+            ) : renderMarkdown ? (
               <div style={{ color: contentColor }}>
-                <MarkdownPreview
-                  content={content}
-                  fontSize={fontSize}
-                  interactive
-                  onCheckboxChange={onContentChange}
-                />
+                <MarkdownPreview content={content} fontSize={fontSize} />
               </div>
             ) : (
               <div
