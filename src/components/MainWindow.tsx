@@ -821,22 +821,22 @@ export function MainWindow({
     }
   };
 
-  const handleNewTodo = async () => {
-    setErrorMessage(null);
-    try {
-      const todoContent = ["- [ ] 新待办事项", "- [ ] ", "- [ ] "].join("\n");
-
-      const note = await createNote({
-        title: "待办",
-        content: todoContent,
-        category: activeCategory,
-      });
-      replaceNoteMetadata(note);
-      applyNote(note);
-    } catch (error) {
-      setErrorMessage(getErrorMessage(error));
-    }
-  };
+  // const handleNewTodo = async () => {
+  //   setErrorMessage(null);
+  //   try {
+  //     const todoContent = ["- [ ] 新待办事项", "- [ ] ", "- [ ] "].join("\n");
+  //
+  //     const note = await createNote({
+  //       title: "待办",
+  //       content: todoContent,
+  //       category: activeCategory,
+  //     });
+  //     replaceNoteMetadata(note);
+  //     applyNote(note);
+  //   } catch (error) {
+  //     setErrorMessage(getErrorMessage(error));
+  //   }
+  // };
 
   const handleOpenSettings = async () => {
     if (settingsOpen) {
@@ -1465,25 +1465,25 @@ export function MainWindow({
                 </svg>
                 <span>{t("main.sidebar.newNote", { defaultValue: "新建笔记" })}</span>
               </button>
-              <button
-                onClick={handleNewTodo}
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12px] font-body text-ink-faint hover:text-bamboo hover:bg-bamboo-mist/50 transition-all cursor-pointer group"
-              >
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M9 11l3 3L22 4" />
-                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                </svg>
-                <span>{t("main.sidebar.newTodo", { defaultValue: "新建待办" })}</span>
-              </button>
+              {/*<button*/}
+              {/*  onClick={handleNewTodo}*/}
+              {/*  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12px] font-body text-ink-faint hover:text-bamboo hover:bg-bamboo-mist/50 transition-all cursor-pointer group"*/}
+              {/*>*/}
+              {/*  <svg*/}
+              {/*    width="13"*/}
+              {/*    height="13"*/}
+              {/*    viewBox="0 0 24 24"*/}
+              {/*    fill="none"*/}
+              {/*    stroke="currentColor"*/}
+              {/*    strokeWidth="2.2"*/}
+              {/*    strokeLinecap="round"*/}
+              {/*    strokeLinejoin="round"*/}
+              {/*  >*/}
+              {/*    <path d="M9 11l3 3L22 4" />*/}
+              {/*    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />*/}
+              {/*  </svg>*/}
+              {/*  <span>{t("main.sidebar.newTodo", { defaultValue: "新建待办" })}</span>*/}
+              {/*</button>*/}
               <button
                 onClick={() => void handleImportNote()}
                 className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12px] font-body text-ink-faint hover:text-bamboo hover:bg-bamboo-mist/50 transition-all cursor-pointer group"
