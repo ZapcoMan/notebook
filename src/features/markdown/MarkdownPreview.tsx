@@ -131,22 +131,23 @@ function useComponents(interactive: boolean, onToggle: (text: string) => void): 
       </ol>
     ),
     li: ({ children }) => {
-      // When interactive, find the checkbox text and add click handler on the <li>
       if (interactive) {
         return (
           <li
             className="text-ink-soft leading-[1.9] cursor-pointer group/task-li"
             onClick={(e) => {
-              // Only toggle when clicking on the checkbox or the text next to it
               const target = e.target as HTMLElement;
-              if (target.tagName === "INPUT" || target.closest("input")) return; // let onChange handle it
-              // Find the text content (excluding the checkbox)
+              if (target.tagName === "INPUT" || target.closest("input")) return;
               const li = e.currentTarget;
-              const checkbox = li.querySelector('input[type="checkbox"]');
-              if (checkbox) {
-                const label = (checkbox as HTMLInputElement).getAttribute("data-task-text") ?? "";
-                if (label) contentRef.current.onToggle(label);
+              // Extract text from the li, skip the checkbox
+              let text = "";
+              for (const child of li.childNodes) {
+                if (child.nodeType === Node.TEXT_NODE) {
+                  text += child.textContent ?? "";
+                }
               }
+              const label = text.trim();
+              if (label) contentRef.current.onToggle(label);
             }}
           >
             {children}
@@ -206,38 +207,28 @@ function useComponents(interactive: boolean, onToggle: (text: string) => void): 
         return <input {...props} checked={checked} disabled className="mr-1.5 accent-bamboo" />;
       }
 
-      // Extract task text from the surrounding li node
-      // react-markdown with remarkGfm renders task list as:
-      //   <li><input checked={...} /> task text</li>
-      // We need to get the task text to later find the source line.
-      // The text follows the input as a sibling text node.
-      const handleCheckboxRef = (el: HTMLInputElement | null) => {
-        if (el) {
-          const li = el.closest("li");
-          if (li && !el.getAttribute("data-task-text")) {
-            // Get the text after the checkbox input
+      return (
+        <input
+          {...props}
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => {
+            e.preventDefault();
+            const input = e.target as HTMLInputElement;
+            const li = input.closest("li");
+            if (!li) return;
+            // Extract text content from the li, skip the checkbox itself
             let text = "";
             for (const child of li.childNodes) {
               if (child.nodeType === Node.TEXT_NODE) {
                 text += child.textContent ?? "";
               }
             }
-            el.setAttribute("data-task-text", text.trim());
-          }
-        }
-      };
-
-      return (
-        <input
-          {...props}
-          type="checkbox"
-          checked={checked}
-          ref={handleCheckboxRef}
-          onChange={(e) => {
-            const label = (e.target as HTMLInputElement).getAttribute("data-task-text") ?? "";
+            const label = text.trim();
             if (label) contentRef.current.onToggle(label);
           }}
           className="mr-1.5 accent-bamboo cursor-pointer"
+          style={{ pointerEvents: "auto" }}
         />
       );
     },

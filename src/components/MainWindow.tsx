@@ -824,15 +824,7 @@ export function MainWindow({
   const handleNewTodo = async () => {
     setErrorMessage(null);
     try {
-      const todoContent = [
-        "## 待办列表",
-        "",
-        "- [ ] 新待办事项",
-        "- [ ] ",
-        "- [ ] ",
-        "",
-        "> 点击左侧方框勾选完成，勾选后在磁贴中实时同步",
-      ].join("\n");
+      const todoContent = ["- [ ] 新待办事项", "- [ ] ", "- [ ] "].join("\n");
 
       const note = await createNote({
         title: "待办",
