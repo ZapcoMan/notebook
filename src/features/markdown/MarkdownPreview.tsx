@@ -202,7 +202,7 @@ function useComponents(interactive: boolean, onToggle: (text: string) => void): 
     td: ({ children }) => (
       <td className="px-3 py-1.5 border border-paper-deep/35 text-ink-soft">{children}</td>
     ),
-    input: ({ checked, children, ...props }) => {
+    input: ({ checked, children, disabled, ...props }) => {
       if (!interactive) {
         return <input {...props} checked={checked} disabled className="mr-1.5 accent-bamboo" />;
       }
@@ -212,6 +212,7 @@ function useComponents(interactive: boolean, onToggle: (text: string) => void): 
           {...props}
           type="checkbox"
           checked={checked}
+          disabled={false}
           onChange={(e) => {
             e.preventDefault();
             const input = e.target as HTMLInputElement;
