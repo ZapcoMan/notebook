@@ -92,6 +92,7 @@
       "clearSearch": "清空搜索",
       "importMarkdown": "导入 Markdown",
       "newNote": "新建笔记",
+      "newTodo": "新建待办",
       "searchPlaceholder": "搜索笔记…"
     },
     "statusBar": {

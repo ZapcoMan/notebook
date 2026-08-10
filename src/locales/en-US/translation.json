@@ -92,6 +92,7 @@
       "clearSearch": "Clear search",
       "importMarkdown": "Import Markdown",
       "newNote": "New Note",
+      "newTodo": "New Todo",
       "searchPlaceholder": "Search notes…"
     },
     "statusBar": {

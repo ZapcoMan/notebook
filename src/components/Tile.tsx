@@ -266,7 +266,12 @@ export function Tile({
           {content ? (
             renderMarkdown ? (
               <div style={{ color: contentColor }}>
-                <MarkdownPreview content={content} fontSize={fontSize} />
+                <MarkdownPreview
+                  content={content}
+                  fontSize={fontSize}
+                  interactive
+                  onCheckboxChange={onContentChange}
+                />
               </div>
             ) : (
               <div

@@ -92,6 +92,7 @@
       "clearSearch": "清除搜尋",
       "importMarkdown": "匯入 Markdown",
       "newNote": "新增筆記",
+      "newTodo": "新增待辦",
       "searchPlaceholder": "搜尋筆記…"
     },
     "statusBar": {
