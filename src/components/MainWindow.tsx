@@ -325,6 +325,9 @@ export function MainWindow({
   const saveStateRef = useRef(saveState);
   saveStateRef.current = saveState;
 
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
+
   const selectedNote = useMemo(
     () => notes.find((note) => note.id === selectedId) ?? null,
     [notes, selectedId],
@@ -591,11 +594,12 @@ export function MainWindow({
   useEffect(() => {
     const unlisten = listen("notes-changed", () => {
       void refreshNotes().then((loaded) => {
-        if (!selectedId) return;
-        const stillExists = loaded.some((n) => n.id === selectedId);
+        const currentId = selectedIdRef.current;
+        if (!currentId) return;
+        const stillExists = loaded.some((n) => n.id === currentId);
         if (stillExists) {
           if (saveStateRef.current !== "dirty") {
-            void getNote(selectedId)
+            void getNote(currentId)
               .then((note) => {
                 setTitle(note.title);
                 setContent(note.content);
@@ -615,7 +619,7 @@ export function MainWindow({
     return () => {
       void unlisten.then((fn) => fn());
     };
-  }, [refreshNotes, selectedId, loadNote, clearCurrentNote]);
+  }, [refreshNotes, loadNote, clearCurrentNote]);
 
   useEffect(() => {
     function handleFocus() {
