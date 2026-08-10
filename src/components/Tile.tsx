@@ -167,6 +167,7 @@ function TodoTileContent({
   const { t } = useTranslation();
   const [items, setItems] = useState<TodoItem[]>(() => parseTodoContent(content) ?? []);
   const [newText, setNewText] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const parsed = parseTodoContent(content);
@@ -196,32 +197,51 @@ function TodoTileContent({
     }
   };
 
+  const handleRowPointerDown = (e: React.PointerEvent, index: number) => {
+    const target = e.target as HTMLElement;
+    // Let delete button and checkbox handle themselves.
+    if (target.closest("button") || target.closest('input[type="checkbox"]')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleItem(index);
+  };
+
   return (
     <div
       className="h-full flex flex-col font-body"
       style={{ fontSize: `${fontSize}px`, color: contentColor }}
+      onMouseDown={(e) => e.stopPropagation()}
     >
-      <ul className="flex-1 overflow-y-auto scrollbar-hidden space-y-1.5 pr-1">
+      <ul className="flex-1 overflow-y-auto scrollbar-hidden space-y-1 pr-1">
         {items.map((item, index) => (
-          <li key={index} className="flex items-start gap-2 group/todo leading-relaxed">
+          <li
+            key={index}
+            className="flex items-start gap-2 group/todo leading-relaxed select-none"
+            onPointerDown={(e) => handleRowPointerDown(e, index)}
+          >
             <input
               type="checkbox"
               checked={item.checked}
               onChange={() => toggleItem(index)}
-              className="mt-[0.28em] shrink-0 w-3.5 h-3.5 accent-bamboo cursor-pointer"
-              onMouseDown={(e) => e.stopPropagation()}
+              className="mt-[0.28em] shrink-0 w-3.5 h-3.5 accent-bamboo cursor-pointer pointer-events-auto"
+              onMouseDown={(e) => {
+                e.stopPropagation();
+              }}
+              onClick={(e) => e.stopPropagation()}
             />
             <span
-              className={`flex-1 break-words ${item.checked ? "line-through opacity-45" : ""}`}
-              onMouseDown={(e) => e.stopPropagation()}
+              className={`flex-1 break-words cursor-pointer ${item.checked ? "line-through opacity-45" : ""}`}
             >
               {item.text}
             </span>
             <button
               type="button"
-              onClick={() => removeItem(index)}
+              onClick={(e) => {
+                e.stopPropagation();
+                removeItem(index);
+              }}
               onMouseDown={(e) => e.stopPropagation()}
-              className="opacity-0 group-hover/todo:opacity-100 shrink-0 w-4 h-4 flex items-center justify-center rounded hover:bg-red-400/20 transition-all cursor-pointer"
+              className="opacity-0 group-hover/todo:opacity-100 shrink-0 w-4 h-4 flex items-center justify-center rounded hover:bg-red-400/20 transition-all cursor-pointer pointer-events-auto"
               title={t("todo.remove", { defaultValue: "删除" })}
               style={{ color: contentColor }}
             >
@@ -232,14 +252,16 @@ function TodoTileContent({
       </ul>
       <div className="mt-2 flex items-center gap-1.5">
         <input
+          ref={inputRef}
           type="text"
           value={newText}
           onChange={(e) => setNewText(e.target.value)}
           onKeyDown={handleAddKeyDown}
           placeholder={t("todo.addPlaceholder", { defaultValue: "添加待办…" })}
-          className="flex-1 min-w-0 bg-transparent border-b border-current/20 outline-none placeholder:opacity-40 py-0.5"
+          className="flex-1 min-w-0 bg-transparent border-b border-current/20 outline-none placeholder:opacity-40 py-0.5 pointer-events-auto"
           style={{ color: contentColor }}
           onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
         />
       </div>
     </div>
@@ -301,7 +323,7 @@ export function Tile({
     }
   }, [isEditing, content.length]);
 
-  const showAsTodo = renderMarkdown && isTodoContent(content);
+  const showAsTodo = isTodoContent(content);
 
   return (
     <div

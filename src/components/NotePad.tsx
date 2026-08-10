@@ -181,7 +181,7 @@ export function NotePad({
         if (!cancelled) {
           setNoteSurfaceAutoSave(loadedConfig.noteSurfaceAutoSave);
           setSurfaceFontSize(loadedConfig.surfaceFontSize ?? 14);
-          setTileRenderMarkdown(loadedConfig.tileRenderMarkdown ?? false);
+          setTileRenderMarkdown(loadedConfig.tileRenderMarkdown ?? true);
           setTileOpacity(loadedConfig.tileOpacity ?? 1.0);
           setTileColorRaw(normalizeTileColor(loadedConfig.tileColor));
           setTileColorMode(loadedConfig.tileColorMode ?? "system");
