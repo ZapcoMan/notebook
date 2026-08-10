@@ -46,3 +46,5 @@ Desktop.ini
 *.ai
 *.icon
 notebooksever/icons/macOS
+/pnpm-lock.yaml
+/pnpm-workspace.yaml
