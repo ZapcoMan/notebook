@@ -49,3 +49,4 @@ notebooksever/icons/macOS
 /pnpm-lock.yaml
 /pnpm-workspace.yaml
 *.txt
+test_*.json
