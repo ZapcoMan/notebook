@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "cd ../Vue && npm run build",
+    "beforeBuildCommand": "npm --prefix Vue run build",
     "frontendDist": "../Vue/dist"
   },
   "app": {
