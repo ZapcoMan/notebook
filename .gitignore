@@ -51,6 +51,4 @@ notebooksever/icons/macOS
 *.txt
 test_*.json
 .codebuddy/
-.codebuddy/
-/.codebuddy/
 /CHANGELOG.md

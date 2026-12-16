@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: nsis
+          - os: macos-14
+            bundles: dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: Vue/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: Vue
+        run: npm ci --legacy-peer-deps
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: notebooksever
+          tagName: ${{ github.ref_name }}
+          releaseName: "笔记 ${{ github.ref_name }}"
+          releaseBody: |
+            ## 笔记 ${{ github.ref_name }}
+
+            ### 新增 / 改动
+            - 品牌统一：全项目遗留旧名称统一为「笔记」，窗口标题、HTML 标题及相关测试同步更新。
+            - 应用图标换新：重新设计图标并派生 Windows（ico）、macOS（icns）、各尺寸 PNG 及 iOS / Android 全套图标。
+            - 版本号统一：前端与 Tauri / Rust 端对齐为 2.1.0。
+            - 新增 Release CI：推送 v* tag 自动构建并发布 Windows / macOS 安装包。
+
+            ### 测试与质量
+            - 前端 tsc && vite build 构建通过；Vitest 63 项通过（3 项既有失败与本次改动无关）。
+          releaseDraft: false
+          prerelease: false
+          args: --bundles ${{ matrix.bundles }}
