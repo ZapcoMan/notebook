@@ -53,3 +53,4 @@ test_*.json
 .codebuddy/
 .codebuddy/
 /.codebuddy/
+/CHANGELOG.md
