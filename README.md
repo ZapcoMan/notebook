@@ -2,6 +2,8 @@
 
 <div align="center">
 
+<img src="notebooksever/icons/icon.png" width="120" alt="笔记 图标" />
+
 # 笔记
 
 轻量、优雅、现代化的本地便签工具<br>
