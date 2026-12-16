@@ -50,3 +50,6 @@ notebooksever/icons/macOS
 /pnpm-workspace.yaml
 *.txt
 test_*.json
+.codebuddy/
+.codebuddy/
+/.codebuddy/

@@ -4,7 +4,7 @@ import { SettingsPanel } from "./SettingsPanel";
 
 const config = {
   locale: "zh-CN",
-  notesDir: "D:\\Notes\\花笺",
+  notesDir: "D:\\Notes\\笔记",
   globalShortcut: "Command+Option+N",
   closeToTray: true,
   autostart: false,
@@ -36,7 +36,7 @@ describe("SettingsPanel", () => {
     );
 
     expect(markup).toContain("应用设置");
-    expect(markup).toContain("D:\\Notes\\花笺");
+    expect(markup).toContain("D:\\Notes\\笔记");
     expect(markup).toContain("选择文件夹");
     expect(markup).toContain("快捷记录快捷键");
     expect(markup).toContain("Command+Option+N");

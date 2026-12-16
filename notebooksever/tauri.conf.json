@@ -1,13 +1,13 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "笔记",
-  "version": "1.0.4",
+  "version": "2.1.0",
   "identifier": "com.notebooksever.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "taskkill /F /IM notebooksever.exe 2>nul & taskkill /F /IM 笔记.exe 2>nul & npm run build",
-    "frontendDist": "../dist"
+    "beforeBuildCommand": "cd ../Vue && npm run build",
+    "frontendDist": "../Vue/dist"
   },
   "app": {
     "macOSPrivateApi": true,
