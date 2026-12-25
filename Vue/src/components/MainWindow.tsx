@@ -29,6 +29,7 @@ import {
   readExternalFile,
   renameCategory,
   saveExternalFile,
+  searchNotes,
   updateNote,
 } from "../features/notes/api";
 import type { ExternalFile, Note, NoteMetadata } from "../features/notes/types";
@@ -285,6 +286,7 @@ export function MainWindow({
   const [externalFiles, setExternalFiles] = useState<ExternalFile[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchMatch, setSearchMatch] = useState<{ query: string; ids: string[] } | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>(
     normalizeViewMode(initialConfig?.defaultViewMode ?? "split"),
   );
@@ -446,7 +448,41 @@ export function MainWindow({
     [t],
   );
 
-  const filteredNotes = useMemo(() => filterNotes(notes, searchQuery), [notes, searchQuery]);
+  const normalizedSearchQuery = searchQuery.trim();
+  const fallbackFilteredNotes = useMemo(
+    () => filterNotes(notes, searchQuery),
+    [notes, searchQuery],
+  );
+
+  useEffect(() => {
+    if (!normalizedSearchQuery) {
+      setSearchMatch(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void searchNotes(normalizedSearchQuery)
+        .then((ids) => {
+          if (!cancelled) setSearchMatch({ query: normalizedSearchQuery, ids });
+        })
+        .catch(() => undefined);
+    }, 120);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [normalizedSearchQuery, notes]);
+
+  const filteredNotes = useMemo(() => {
+    if (!normalizedSearchQuery) return notes;
+    if (searchMatch?.query === normalizedSearchQuery) {
+      const matchedIds = new Set(searchMatch.ids);
+      return notes.filter((note) => matchedIds.has(note.id));
+    }
+    return fallbackFilteredNotes;
+  }, [notes, normalizedSearchQuery, searchMatch, fallbackFilteredNotes]);
 
   const categoryGroups = useMemo(
     () => groupNotesByCategory(filteredNotes, categories),
