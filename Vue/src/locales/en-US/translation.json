@@ -91,6 +91,7 @@
     "sidebar": {
       "clearSearch": "Clear search",
       "importMarkdown": "Import Markdown",
+      "importPartialFailed": "{{success}} imported, {{failed}} failed: {{files}}",
       "newNote": "New Note",
       "newTodo": "New Todo",
       "searchPlaceholder": "Search notes…"
