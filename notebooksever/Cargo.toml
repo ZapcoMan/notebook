@@ -1,6 +1,6 @@
 [package]
 name = "notebooksever"
-version = "2.1.1"
+version = "2.2.0"
 description = "A lightweight cross-platform desktop note app"
 authors = ["ZapcoMan"]
 edition = "2021"
