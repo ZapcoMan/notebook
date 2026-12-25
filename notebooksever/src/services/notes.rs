@@ -340,6 +340,45 @@ impl NoteStore {
         Ok(metadata)
     }
 
+    pub fn search_notes(&self, query: &str) -> Result<Vec<String>, AppError> {
+        let normalized = query.trim().to_lowercase();
+        if normalized.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let mut matched = Vec::new();
+        for note in self.list_notes()? {
+            let metadata_matched = [
+                note.title.as_str(),
+                note.preview.as_str(),
+                note.file_name.as_str(),
+            ]
+            .into_iter()
+            .any(|field| field.to_lowercase().contains(&normalized));
+            if metadata_matched {
+                matched.push(note.id);
+                continue;
+            }
+
+            let note_path = self.note_path_in_category(&note.file_name, &note.category);
+            let Ok(content) = fs::read_to_string(note_path) else {
+                continue;
+            };
+            let content_matched = content.to_lowercase().contains(&normalized)
+                || (normalized.contains(' ')
+                    && content
+                        .split_whitespace()
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                        .to_lowercase()
+                        .contains(&normalized));
+            if content_matched {
+                matched.push(note.id);
+            }
+        }
+        Ok(matched)
+    }
+
     pub fn read_note(&self, id: &str) -> Result<Note, AppError> {
         self.ensure_storage()?;
         let metadata = self.find_metadata(id)?;
@@ -1271,6 +1310,60 @@ mod tests {
 
         assert_eq!(loaded.global_shortcut, "Command+K");
         assert!(store.macos_shortcut_migration_path().exists());
+    }
+
+    #[test]
+    fn searches_notes_by_title_and_full_content() {
+        let store = NoteStore::new(test_root("search-notes"));
+        let title_note = store
+            .create_note(SaveNoteRequest {
+                title: "旅行计划".into(),
+                content: "正文没有关键词".into(),
+                category: String::new(),
+            })
+            .expect("create title note");
+        let deep_content = format!("{}深处关键词", "铺垫".repeat(60));
+        let content_note = store
+            .create_note(SaveNoteRequest {
+                title: "随笔".into(),
+                content: deep_content,
+                category: String::new(),
+            })
+            .expect("create content note");
+        let english_note = store
+            .create_note(SaveNoteRequest {
+                title: "Release Alpha".into(),
+                content: "other body".into(),
+                category: String::new(),
+            })
+            .expect("create english note");
+        let _other_note = store
+            .create_note(SaveNoteRequest {
+                title: "无关".into(),
+                content: "其他文字".into(),
+                category: String::new(),
+            })
+            .expect("create other note");
+
+        assert_eq!(
+            store.search_notes("旅行").expect("search by title"),
+            vec![title_note.id.clone()]
+        );
+        assert_eq!(
+            store.search_notes("深处关键词").expect("search by content"),
+            vec![content_note.id.clone()]
+        );
+        assert_eq!(
+            store
+                .search_notes("alpha")
+                .expect("search case-insensitively"),
+            vec![english_note.id.clone()]
+        );
+        assert!(store
+            .search_notes("不存在的词")
+            .expect("search without matches")
+            .is_empty());
+        assert!(store.search_notes("   ").expect("blank search").is_empty());
     }
 
     #[test]
