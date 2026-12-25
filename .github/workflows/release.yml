@@ -44,17 +44,17 @@ jobs:
             ## 笔记 ${{ github.ref_name }}
 
             ### 修复
-            - 导入 Markdown 时，若正文首行不是 `# 标题`，导入后的笔记标题保持为空，不再使用文件名或「导入笔记」作为标题。
-            - 空标题笔记的存储文件名保持为 `{id}.md`，不包含原文件名；首行存在 `# 标题` 时仍按标题导入。
+            - 磁贴悬停迷你操作栏改为仅保留「关闭（取消钉屏）」按钮，不再显示复制与编辑按钮，对应 `onCopy` / `onEdit` 回调与属性一并移除。
+            - 磁贴关闭按钮沿用 `contextMenu.tile.close` 文案（取消钉屏 / 取消釘屏 / Unpin），保留 `aria-label` 与 `title` 无障碍标注。
 
             ### 其他改动
-            - 版本号同步：前端 `package.json` / `package-lock.json`、Tauri 配置、Rust `Cargo.toml` / `Cargo.lock` 统一升级到 2.2.1。
-            - 包含 2.2.0 已有能力：主界面原有「导入 Markdown」按钮支持单个或一次多选多个文件逐个导入，部分失败汇总提示；磁贴迷你操作栏恢复复制 / 编辑 / 取消钉屏按钮。
+            - 版本号同步：前端 `package.json` / `package-lock.json`、Tauri 配置、Rust `Cargo.toml` / `Cargo.lock` 统一升级到 2.2.2。
+            - 包含 2.2.1 已有修复：导入 Markdown 无标题时保持空标题；主界面「导入 Markdown」按钮支持单个或多选批量导入。
 
             ### 测试与质量
             - 前端 Vitest：23 个测试文件、67 个用例全部通过；`tsc && vite build` 通过。
-            - Rust：`cargo fmt --all --check` 与 `cargo metadata --locked` 通过；新增/更新导入空标题测试（本地 `cargo test` 受 Windows SDK 缺失影响未完成链接）。
-            - 本地 Windows NSIS 安装包构建结果以实际产物为准。
+            - Rust：`cargo fmt --all --check`、`cargo clippy --all-targets -- -D warnings`、`cargo test --lib` 全部通过。
+            - 本地 `tauri build --bundles nsis` 构建通过并产出 Windows 安装包。
           releaseDraft: false
           prerelease: false
           args: --bundles ${{ matrix.bundles }}
