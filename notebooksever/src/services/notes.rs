@@ -472,7 +472,7 @@ impl NoteStore {
         }
 
         let content = fs::read_to_string(path)?;
-        let title = imported_markdown_title(path, &content);
+        let title = imported_markdown_title(&content);
         self.create_note(SaveNoteRequest {
             title,
             content,
@@ -935,23 +935,15 @@ fn is_markdown_path(path: &Path) -> bool {
         .unwrap_or(false)
 }
 
-fn imported_markdown_title(path: &Path, content: &str) -> String {
+fn imported_markdown_title(content: &str) -> String {
     let first_line = content.lines().next().unwrap_or_default();
     let first_line = first_line.trim_start_matches('\u{feff}').trim_start();
 
-    if let Some(title) = first_line
+    first_line
         .strip_prefix("# ")
         .map(str::trim)
         .filter(|title| !title.is_empty())
-    {
-        return title.to_string();
-    }
-
-    path.file_stem()
-        .and_then(|file_stem| file_stem.to_str())
-        .map(str::trim)
-        .filter(|title| !title.is_empty())
-        .unwrap_or("导入笔记")
+        .unwrap_or_default()
         .to_string()
 }
 
@@ -1305,8 +1297,8 @@ mod tests {
     }
 
     #[test]
-    fn imports_markdown_title_from_file_name_without_heading() {
-        let root = test_root("import-file-title");
+    fn imports_markdown_without_heading_keeps_empty_title() {
+        let root = test_root("import-empty-title");
         let source_path = root.join("会议记录.md");
         let source_content = "正文第一行\n# 不是第一行标题";
         fs::write(&source_path, source_content).expect("write source markdown");
@@ -1316,8 +1308,10 @@ mod tests {
             .import_markdown_file(&source_path, "")
             .expect("import markdown");
 
-        assert_eq!(imported.title, "会议记录");
+        assert_eq!(imported.title, "");
         assert_eq!(imported.content, source_content);
+        assert_eq!(imported.file_name, format!("{}.md", imported.id));
+        assert!(!imported.file_name.contains("会议记录"));
     }
 
     #[test]
