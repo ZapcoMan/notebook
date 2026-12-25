@@ -1,5 +1,12 @@
 import chroma from "chroma-js";
-import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { DEFAULT_TILE_COLOR, normalizeTileColor } from "../features/settings/tileColor";
 import { MarkdownPreview } from "../features/markdown/MarkdownPreview";
@@ -73,9 +80,46 @@ function CornerMarks({ color }: { color: string }) {
   );
 }
 
-function TileActionBar({ color, onClose }: { color: string; onClose?: () => void }) {
+interface TileActionButtonProps {
+  label: string;
+  color: string;
+  onClick: () => void;
+  children: ReactNode;
+}
+
+function TileActionButton({ label, color, onClick, children }: TileActionButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onMouseDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      className="w-6 h-6 flex items-center justify-center rounded transition-colors cursor-pointer"
+      style={{ color }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function TileActionBar({
+  color,
+  onCopy,
+  onEdit,
+  onClose,
+}: {
+  color: string;
+  onCopy?: () => void;
+  onEdit?: () => void;
+  onClose?: () => void;
+}) {
   const { t } = useTranslation();
   const isLight = chroma(color).luminance() > 0.18;
+  const btnColor = isLight ? "rgba(26,26,24,0.55)" : "rgba(255,255,255,0.6)";
   const btnHoverBg = isLight ? "rgba(26,26,24,0.08)" : "rgba(255,255,255,0.12)";
   const closeBtnColor = isLight ? "rgba(220,38,38,0.7)" : "rgba(248,113,113,0.8)";
 
@@ -84,17 +128,54 @@ function TileActionBar({ color, onClose }: { color: string; onClose?: () => void
       className="absolute top-2 right-2 z-10 flex items-center gap-0.5 opacity-0 group-hover/tile:opacity-100 transition-opacity duration-200"
       style={{ background: `${btnHoverBg}`, borderRadius: 6, padding: 2 }}
     >
+      {onCopy && (
+        <TileActionButton
+          label={t("contextMenu.tile.copy", { defaultValue: "复制" })}
+          color={btnColor}
+          onClick={onCopy}
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+        </TileActionButton>
+      )}
+      {onEdit && (
+        <TileActionButton
+          label={t("notepad.tooltip.openInEditor", { defaultValue: "在编辑器中打开" })}
+          color={btnColor}
+          onClick={onEdit}
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </TileActionButton>
+      )}
       {onClose && (
-        <button
-          type="button"
-          onMouseDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onClose();
-          }}
-          className="w-6 h-6 flex items-center justify-center rounded transition-colors cursor-pointer"
-          style={{ color: closeBtnColor }}
-          title={t("tile.action.close", { defaultValue: "关闭" })}
+        <TileActionButton
+          label={t("contextMenu.tile.close", { defaultValue: "取消钉屏" })}
+          color={closeBtnColor}
+          onClick={onClose}
         >
           <svg
             width="12"
@@ -107,7 +188,7 @@ function TileActionBar({ color, onClose }: { color: string; onClose?: () => void
           >
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
-        </button>
+        </TileActionButton>
       )}
     </div>
   );
@@ -385,7 +466,9 @@ export function Tile({
         </div>
       )}
 
-      {showActions && onClose && <TileActionBar color={tileColor} onClose={onClose} />}
+      {showActions && (onCopy || onEdit || onClose) && (
+        <TileActionBar color={tileColor} onCopy={onCopy} onEdit={onEdit} onClose={onClose} />
+      )}
       <CornerMarks color={cornerColor} />
       {children}
     </div>
