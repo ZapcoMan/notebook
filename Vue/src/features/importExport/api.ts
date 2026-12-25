@@ -10,18 +10,56 @@ interface ExportableNote {
   title: string;
 }
 
-export async function importMarkdownNote(category = ""): Promise<Note | null> {
-  const path = await open({
-    multiple: false,
+export interface ImportMarkdownFailure {
+  path: string;
+  message: string;
+}
+
+export interface ImportMarkdownResult {
+  notes: Note[];
+  failures: ImportMarkdownFailure[];
+}
+
+export async function importMarkdownNotes(category = ""): Promise<ImportMarkdownResult> {
+  const selection = await open({
+    multiple: true,
     directory: false,
     filters: markdownFilters,
   });
 
-  if (typeof path !== "string") {
-    return null;
+  const paths = selectedMarkdownPaths(selection);
+  const result: ImportMarkdownResult = { notes: [], failures: [] };
+
+  for (const path of paths) {
+    try {
+      const note = await invoke<Note>("notes_import_markdown", { path, category });
+      result.notes.push(note);
+    } catch (error) {
+      result.failures.push({ path, message: describeImportError(error) });
+    }
   }
 
-  return invoke("notes_import_markdown", { path, category });
+  return result;
+}
+
+function selectedMarkdownPaths(selection: string | string[] | null): string[] {
+  if (typeof selection === "string") {
+    return selection ? [selection] : [];
+  }
+
+  if (!Array.isArray(selection)) {
+    return [];
+  }
+
+  return selection.filter((path): path is string => typeof path === "string" && path.length > 0);
+}
+
+function describeImportError(error: unknown): string {
+  if (error && typeof error === "object" && "message" in error) {
+    return String((error as { message: unknown }).message);
+  }
+
+  return error instanceof Error ? error.message : String(error);
 }
 
 export async function exportMarkdownNote(note: ExportableNote): Promise<boolean> {
