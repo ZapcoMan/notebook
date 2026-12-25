@@ -93,7 +93,9 @@
 
 - [Node.js](https://nodejs.org/) 当前 Node 版本是 v24.15.0 这个项目至少需要 22.12.0 以上的版本
 - [Rust](https://www.rust-lang.org/tools/install)
-- [Tauri CLI 2](https://tauri.app/)
+- [Tauri CLI 2](https://tauri.app/)（已作为前端依赖安装在 `Vue/node_modules`，无需全局安装）
+
+> 仓库包含两个目录：`Vue/` 是 React 前端（`package.json`、Vite 配置），`notebooksever/` 是 Tauri 后端（`Cargo.toml`、`tauri.conf.json`）。
 
 ### 步骤
 
@@ -101,16 +103,20 @@
 git clone https://github.com/ZapcoMan/notebook.git
 cd notebook
 
+# 安装前端依赖
+cd Vue
 npm install
+cd ..
 
-# 开发模式
-npm run tauri dev
+# 开发模式（需在仓库根目录执行，Tauri CLI 会同时找到 Vue/ 前端与 notebooksever/ 后端）
+npm exec --prefix Vue -- tauri dev
 
-# 构建发布版本
-npm run tauri build
+# 构建发布版本（需进入后端目录执行，使 beforeBuildCommand 在仓库根目录运行）
+cd notebooksever
+npm exec --prefix ../Vue -- tauri build
 ```
 
-构建产物输出到 `src-tauri/target/release/bundle/`。
+构建产物输出到 `notebooksever/target/release/bundle/`。
 
 ## 许可证
 
