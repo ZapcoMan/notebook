@@ -91,6 +91,7 @@
     "sidebar": {
       "clearSearch": "清除搜尋",
       "importMarkdown": "匯入 Markdown",
+      "importPartialFailed": "{{success}} 篇已匯入，{{failed}} 個檔案匯入失敗：{{files}}",
       "newNote": "新增筆記",
       "newTodo": "新增待辦",
       "searchPlaceholder": "搜尋筆記…"
