@@ -514,8 +514,6 @@ export function NotePad({
           onMouseDown={handleDrag}
           showActions
           editable
-          onCopy={copyTileContent}
-          onEdit={() => void openNoteInEditor(tileNoteId).catch(() => undefined)}
           onClose={handleClose}
           onContentChange={(newContent) => {
             setContent(newContent);
