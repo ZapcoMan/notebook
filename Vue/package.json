@@ -49,6 +49,6 @@
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,css,json,yml,yaml,html,md}": "oxfmt",
-    "src-tauri/**/*.rs": "cargo fmt --manifest-path src-tauri/Cargo.toml --"
+    "notebooksever/**/*.rs": "cargo fmt --manifest-path notebooksever/Cargo.toml --"
   }
 }
