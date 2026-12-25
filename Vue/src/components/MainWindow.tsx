@@ -3,7 +3,7 @@ import type { MouseEvent } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { emit, listen } from "@tauri-apps/api/event";
-import { exportMarkdownNote, importMarkdownNote } from "../features/importExport/api";
+import { exportMarkdownNote, importMarkdownNotes } from "../features/importExport/api";
 import { MarkdownPreview } from "../features/markdown/MarkdownPreview";
 import {
   chooseNotesDirectory,
@@ -269,6 +269,10 @@ interface MainWindowProps {
   initialSettingsOpen?: boolean;
   initialConfig?: AppConfig;
   initialErrorMessage?: string | null;
+}
+
+function fileNameOf(path: string): string {
+  return path.split(/[\\/]/).pop() || path;
 }
 
 export function MainWindow({
@@ -927,11 +931,28 @@ export function MainWindow({
         if (!saved) return;
       }
 
-      const note = await importMarkdownNote(activeCategory);
-      if (!note) return;
+      const { notes, failures } = await importMarkdownNotes(activeCategory);
+      if (notes.length === 0 && failures.length === 0) return;
 
-      replaceNoteMetadata(note);
-      applyNote(note);
+      for (const note of notes) {
+        replaceNoteMetadata(note);
+      }
+
+      const lastImported = notes[notes.length - 1];
+      if (lastImported) {
+        applyNote(lastImported);
+      }
+
+      if (failures.length > 0) {
+        setErrorMessage(
+          t("main.sidebar.importPartialFailed", {
+            defaultValue: "{{success}} 篇已导入，{{failed}} 个文件导入失败：{{files}}",
+            success: notes.length,
+            failed: failures.length,
+            files: failures.map((failure) => fileNameOf(failure.path)).join("、"),
+          }),
+        );
+      }
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     }
@@ -1287,7 +1308,10 @@ export function MainWindow({
           </div>
           <div className="flex items-center">
             {errorMessage && (
-              <span className="max-w-[200px] truncate text-[11px] text-red-400 mr-2">
+              <span
+                className="max-w-[200px] truncate text-[11px] text-red-400 mr-2"
+                title={errorMessage}
+              >
                 {errorMessage}
               </span>
             )}
