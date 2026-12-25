@@ -2,7 +2,7 @@
 name = "notebooksever"
 version = "2.1.1"
 description = "A lightweight cross-platform desktop note app"
-authors = ["Achilng"]
+authors = ["ZapcoMan"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
