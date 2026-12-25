@@ -19,6 +19,11 @@ fn notes_list() -> Result<Vec<NoteMetadata>, AppError> {
 }
 
 #[tauri::command]
+async fn notes_search(query: String) -> Result<Vec<String>, AppError> {
+    default_store()?.search_notes(&query)
+}
+
+#[tauri::command]
 fn notes_get(id: String) -> Result<Note, AppError> {
     default_store()?.read_note(&id)
 }
