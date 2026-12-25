@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { exportMarkdownNote, importMarkdownNote } from "./api";
+import { exportMarkdownNote, importMarkdownNotes } from "./api";
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: vi.fn(),
@@ -23,37 +23,58 @@ describe("importExport api", () => {
     mockedSave.mockReset();
   });
 
-  test("imports the selected markdown path through Rust", async () => {
-    mockedOpen.mockResolvedValue("D:\\notes\\外部笔记.md");
-    mockedInvoke.mockResolvedValue({
-      id: "note-1",
-      title: "外部笔记",
-      fileName: "note-1.md",
-      createdAt: "2026-04-28T00:00:00Z",
-      updatedAt: "2026-04-28T00:00:00Z",
-      wordCount: 4,
-      content: "# 标题\n正文",
-    });
+  const sampleNote = (id: string, title: string) => ({
+    id,
+    title,
+    fileName: `${id}.md`,
+    createdAt: "2026-04-28T00:00:00Z",
+    updatedAt: "2026-04-28T00:00:00Z",
+    wordCount: 4,
+    content: "# 标题\n正文",
+  });
 
-    const note = await importMarkdownNote();
+  test("imports every selected markdown path through Rust", async () => {
+    mockedOpen.mockResolvedValue(["D:\\notes\\外部笔记.md", "D:\\notes\\第二篇.md"]);
+    mockedInvoke
+      .mockResolvedValueOnce(sampleNote("note-1", "外部笔记"))
+      .mockResolvedValueOnce(sampleNote("note-2", "第二篇"));
+
+    const result = await importMarkdownNotes("工作");
 
     expect(open).toHaveBeenCalledWith({
-      multiple: false,
+      multiple: true,
       directory: false,
       filters: [{ name: "Markdown", extensions: ["md"] }],
     });
-    expect(invoke).toHaveBeenCalledWith("notes_import_markdown", {
+    expect(invoke).toHaveBeenNthCalledWith(1, "notes_import_markdown", {
       path: "D:\\notes\\外部笔记.md",
-      category: "",
+      category: "工作",
     });
-    expect(note?.id).toBe("note-1");
+    expect(invoke).toHaveBeenNthCalledWith(2, "notes_import_markdown", {
+      path: "D:\\notes\\第二篇.md",
+      category: "工作",
+    });
+    expect(result.notes.map((note) => note.id)).toEqual(["note-1", "note-2"]);
+    expect(result.failures).toEqual([]);
   });
 
-  test("returns null when the file picker is cancelled", async () => {
+  test("returns an empty result when the file picker is cancelled", async () => {
     mockedOpen.mockResolvedValue(null);
 
-    await expect(importMarkdownNote()).resolves.toBeNull();
+    await expect(importMarkdownNotes()).resolves.toEqual({ notes: [], failures: [] });
     expect(invoke).not.toHaveBeenCalled();
+  });
+
+  test("keeps successful imports and reports the failed files", async () => {
+    mockedOpen.mockResolvedValue(["D:\\notes\\外部笔记.md", "D:\\notes\\损坏.md"]);
+    mockedInvoke
+      .mockResolvedValueOnce(sampleNote("note-1", "外部笔记"))
+      .mockRejectedValueOnce({ code: "io", message: "读取失败" });
+
+    const result = await importMarkdownNotes("");
+
+    expect(result.notes.map((note) => note.id)).toEqual(["note-1"]);
+    expect(result.failures).toEqual([{ path: "D:\\notes\\损坏.md", message: "读取失败" }]);
   });
 
   test("exports a note to the selected markdown path", async () => {
