@@ -1,6 +1,22 @@
 import { i18n } from "../../locales";
-import { describe, expect, test } from "vitest";
-import { getErrorMessage } from "./api";
+import { invoke } from "@tauri-apps/api/core";
+import { describe, expect, test, vi } from "vitest";
+import { getErrorMessage, searchNotes } from "./api";
+
+vi.mock("@tauri-apps/api/core", () => ({
+  invoke: vi.fn(),
+}));
+
+const mockedInvoke = vi.mocked(invoke);
+
+describe("notes api search", () => {
+  test("passes the query to the notes_search command", async () => {
+    mockedInvoke.mockResolvedValueOnce(["note-1"]);
+
+    await expect(searchNotes("正文关键词")).resolves.toEqual(["note-1"]);
+    expect(mockedInvoke).toHaveBeenCalledWith("notes_search", { query: "正文关键词" });
+  });
+});
 
 describe("notes api error localization", () => {
   test("localizes structured backend errors with interpolation details", () => {
