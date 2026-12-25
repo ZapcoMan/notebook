@@ -6,7 +6,7 @@ obj/
 *.userosscache
 *.sln.docstates
 .vs/
-
+.workbuddy/
 ## NuGet
 *.nupkg
 **/[Pp]ackages/*
