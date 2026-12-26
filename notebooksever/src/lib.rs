@@ -239,6 +239,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_name,
             notes_list,
+            notes_search,
             notes_get,
             notes_create,
             notes_update,
