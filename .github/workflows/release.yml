@@ -43,18 +43,19 @@ jobs:
           releaseBody: |
             ## 笔记 ${{ github.ref_name }}
 
-            ### 修复
-            - 磁贴悬停迷你操作栏改为仅保留「关闭（取消钉屏）」按钮，不再显示复制与编辑按钮，对应 `onCopy` / `onEdit` 回调与属性一并移除。
-            - 磁贴关闭按钮沿用 `contextMenu.tile.close` 文案（取消钉屏 / 取消釘屏 / Unpin），保留 `aria-label` 与 `title` 无障碍标注。
+            ### 新增
+            - 侧栏搜索改为同时匹配笔记标题、文件名与完整正文内容：新增后端命令 `notes_search`，按不区分大小写的子串扫描笔记正文，不再受 80 字预览限制；查询含空格时兼容原文换行与连续空白。
+            - 前端搜索输入后防抖 120ms 调用后端全文检索，返回前先用本地标题/预览/文件名过滤作为兜底；`notes` 列表变化时自动重新搜索并丢弃过期响应。
+            - 新增前端 `searchNotes` 接口与测试，新增 Rust `search_notes` 单元测试（标题、预览外正文、大小写、无匹配、空查询）。
 
             ### 其他改动
-            - 版本号同步：前端 `package.json` / `package-lock.json`、Tauri 配置、Rust `Cargo.toml` / `Cargo.lock` 统一升级到 2.2.2。
-            - 包含 2.2.1 已有修复：导入 Markdown 无标题时保持空标题；主界面「导入 Markdown」按钮支持单个或多选批量导入。
+            - 版本号同步：前端 `package.json` / `package-lock.json`、Tauri 配置、Rust `Cargo.toml` / `Cargo.lock` 统一升级到 2.2.3。
+            - 包含 2.2.2 已有改动：磁贴悬停迷你操作栏仅保留「关闭（取消钉屏）」按钮。
 
             ### 测试与质量
-            - 前端 Vitest：23 个测试文件、67 个用例全部通过；`tsc && vite build` 通过。
-            - Rust：`cargo fmt --all --check`、`cargo clippy --all-targets -- -D warnings`、`cargo test --lib` 全部通过。
-            - 本地 `tauri build --bundles nsis` 构建通过并产出 Windows 安装包。
+            - 前端 Vitest：23 个测试文件、68 个用例全部通过；`tsc --noEmit` 与 `vite build` 通过。
+            - Rust：`cargo fmt --all --check`、`cargo clippy --all-targets -- -D warnings`、`cargo test --lib`（22 个测试）全部通过。
+            - 本次发布未在本地编译安装包，由 CI runner 构建 Windows NSIS 安装包。
           releaseDraft: false
           prerelease: false
           args: --bundles ${{ matrix.bundles }}
