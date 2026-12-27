@@ -44,18 +44,19 @@ jobs:
             ## 笔记 ${{ github.ref_name }}
 
             ### 新增
-            - 侧栏搜索改为同时匹配笔记标题、文件名与完整正文内容：新增后端命令 `notes_search`，按不区分大小写的子串扫描笔记正文，不再受 80 字预览限制；查询含空格时兼容原文换行与连续空白。
-            - 前端搜索输入后防抖 120ms 调用后端全文检索，返回前先用本地标题/预览/文件名过滤作为兜底；`notes` 列表变化时自动重新搜索并丢弃过期响应。
-            - 新增前端 `searchNotes` 接口与测试，新增 Rust `search_notes` 单元测试（标题、预览外正文、大小写、无匹配、空查询）。
+            - 主窗口编辑页支持页面内「查找和替换」：按 `Ctrl+F` 打开弹窗（查找内容、替换为、查找上一个 / 下一个、替换、全部替换、关闭），显示匹配数与替换计数，并拦截 WebView 自带的浏览器查找栏。
+            - 查找匹配后在编辑器中滚动定位并选中对应文本；支持 Enter 查找下一项、Shift+Enter 上一项、Esc 关闭；弹窗打开时再次按 `Ctrl+F` 聚焦查找框。
+            - 编辑器有单行选中文本时自动带入查找内容；全部替换显示替换处数；替换结果同步写回并标记未保存状态。
+            - 查找替换仅作用于主窗口；便签 / 磁贴窗口保持原有行为（已恢复为改动前的 `NotePad` 实现）。
 
             ### 其他改动
-            - 版本号同步：前端 `package.json` / `package-lock.json`、Tauri 配置、Rust `Cargo.toml` / `Cargo.lock` 统一升级到 2.2.3。
-            - 包含 2.2.2 已有改动：磁贴悬停迷你操作栏仅保留「关闭（取消钉屏）」按钮。
+            - 版本号同步：前端 `package.json` / `package-lock.json`、Tauri 配置、Rust `Cargo.toml` / `Cargo.lock` 统一升级到 2.3.0。
+            - 包含 2.2.3 已有能力：搜索同时匹配标题、文件名与笔记完整正文；磁贴悬停迷你操作栏仅保留「关闭（取消钉屏）」按钮。
 
             ### 测试与质量
-            - 前端 Vitest：23 个测试文件、68 个用例全部通过；`tsc --noEmit` 与 `vite build` 通过。
-            - Rust：`cargo fmt --all --check`、`cargo clippy --all-targets -- -D warnings`、`cargo test --lib`（22 个测试）全部通过。
-            - 本次发布未在本地编译安装包，由 CI runner 构建 Windows NSIS 安装包。
+            - 前端 Vitest：24 个测试文件、72 个用例全部通过；`tsc --noEmit` 与 `vite build` 通过。
+            - Rust：`cargo fmt --all --check`、`cargo clippy --all-targets -- -D warnings`、`cargo test --lib`（22 个测试）通过。
+            - 安装包由 CI runner 构建并上传到 GitHub Release。
           releaseDraft: false
           prerelease: false
           args: --bundles ${{ matrix.bundles }}
