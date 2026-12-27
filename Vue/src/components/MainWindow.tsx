@@ -13,6 +13,7 @@ import {
 } from "../features/settings/api";
 import type { AppConfig, ViewMode } from "../features/settings/types";
 import { normalizeTileColor } from "../features/settings/tileColor";
+import { FindReplaceDialog } from "./FindReplaceDialog";
 import { SettingsPanel } from "./SettingsPanel";
 import { SlidingButtonGroup } from "./SlidingButtonGroup";
 import {
@@ -286,6 +287,7 @@ export function MainWindow({
   const [externalFiles, setExternalFiles] = useState<ExternalFile[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [findReplaceOpen, setFindReplaceOpen] = useState(false);
   const [searchMatch, setSearchMatch] = useState<{ query: string; ids: string[] } | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>(
     normalizeViewMode(initialConfig?.defaultViewMode ?? "split"),
@@ -817,6 +819,20 @@ export function MainWindow({
   ]);
 
   useEffect(() => {
+    function handleFindShortcut(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (event.key.toLowerCase() !== "f") return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      if (selectedId) setFindReplaceOpen(true);
+    }
+
+    window.addEventListener("keydown", handleFindShortcut, true);
+    return () => window.removeEventListener("keydown", handleFindShortcut, true);
+  }, [selectedId]);
+
+  useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key === "s") {
         event.preventDefault();
@@ -1205,6 +1221,11 @@ export function MainWindow({
   const markDirty = () => {
     if (selectedId) setSaveState("dirty");
   };
+
+  const closeFindReplace = useCallback(() => {
+    setFindReplaceOpen(false);
+    contentRef.current?.focus();
+  }, []);
 
   const handleUndo = () => {
     if (!selectedId) return;
@@ -2535,6 +2556,17 @@ export function MainWindow({
           )}
         </div>
       )}
+
+      <FindReplaceDialog
+        open={findReplaceOpen}
+        content={content}
+        onChangeContent={(nextContent) => {
+          setContent(nextContent);
+          markDirty();
+        }}
+        onClose={closeFindReplace}
+        textareaRef={contentRef}
+      />
     </div>
   );
 }
