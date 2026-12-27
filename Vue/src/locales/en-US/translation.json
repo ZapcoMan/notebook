@@ -41,6 +41,22 @@
     "unsupportedShortcut": "{{field}} configuration is invalid",
     "unsupportedShortcutGeneric": "Shortcut configuration is invalid"
   },
+  "findReplace": {
+    "close": "Close",
+    "findLabel": "Find",
+    "findNext": "Find Next",
+    "findPlaceholder": "Enter text to find",
+    "findPrevious": "Find Previous",
+    "matchCount": "{{count}} matches",
+    "matchPosition": "{{current}} / {{total}}",
+    "noMatches": "No matches",
+    "replace": "Replace",
+    "replaceAll": "Replace All",
+    "replaceLabel": "Replace with",
+    "replacePlaceholder": "Enter replacement text",
+    "replacedCount": "Replaced {{count}} matches",
+    "title": "Find and Replace"
+  },
   "markdown": {
     "copied": "Copied",
     "copy": "Copy",
