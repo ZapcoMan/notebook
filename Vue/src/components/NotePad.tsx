@@ -46,6 +46,7 @@ import {
   emitTileWindowUnpinned,
   tileSurfaceModeUnpinNoteId,
 } from "../features/windows/tileWindowEvents";
+import { FindReplaceDialog } from "./FindReplaceDialog";
 import { Tile } from "./Tile";
 
 type OpenMode = "new" | "open";
@@ -118,6 +119,7 @@ export function NotePad({
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [findReplaceOpen, setFindReplaceOpen] = useState(false);
   const [hoveredNote, setHoveredNote] = useState<string | null>(null);
   const [status, setStatus] = useState<NotePadStatus>("empty");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -373,6 +375,25 @@ export function NotePad({
       setErrorMessage(getErrorMessage(error));
     }
   }, [saveNote]);
+
+  const closeFindReplace = useCallback(() => {
+    setFindReplaceOpen(false);
+    contentRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    function handleFindShortcut(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (event.key.toLowerCase() !== "f") return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      setFindReplaceOpen(true);
+    }
+
+    window.addEventListener("keydown", handleFindShortcut, true);
+    return () => window.removeEventListener("keydown", handleFindShortcut, true);
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -736,6 +757,17 @@ export function NotePad({
           <SurfaceResizeHandles />
         </div>
       )}
+
+      <FindReplaceDialog
+        open={findReplaceOpen}
+        content={content}
+        onChangeContent={(nextContent) => {
+          setContent(nextContent);
+          setStatus("dirty");
+        }}
+        onClose={closeFindReplace}
+        textareaRef={contentRef}
+      />
     </div>
   );
 }
